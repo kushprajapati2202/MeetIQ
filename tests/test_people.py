@@ -19,7 +19,7 @@ def test_recognised_voices_become_participants(db, make_meeting):
         person = models.Person(name=name)
         db.add(person)
         db.flush()
-        db.add(models.MeetingSpeaker(meeting_id=m.id, label_index=1, person_id=person.id, centroid=b""))
+        db.add(models.MeetingSpeaker(meeting_id=m.id, label_index=1, person_id=person.id, centroid=b"", confirmed=1))
     db.commit()
     assert people_service.sync_participants(db, m.id) == "Priya, Manny"
     assert people_service.sync_participants(db, m.id) is None  # nothing new the second time
