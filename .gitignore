@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Python / Node environments and caches
+venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.bak
+
+# Build output
+dist/
+
+# Private data: recordings, database, models, uploads, logs
+archive_meetings/
+storage/
+ai_mom.db
+*.db-journal
+*.log
