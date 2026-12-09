@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from backend.database import engine, Base, add_missing_columns
 from backend.routers import (
-    meetings, recordings, transcripts, analysis, export, imports, live, assistant, ai, jobs,
+    meetings, recordings, transcripts, analysis, export, imports, live, assistant, ai, jobs, worktrack,
 )
 from backend.config import STORAGE_DIR, MEETINGS_STORAGE_DIR, CORS_ORIGINS, SMARTMOM_TOKEN, SMARTMOM_MODE, FULL_MODE
 from backend.services import live_service, job_service
@@ -100,6 +100,7 @@ app.include_router(export.router)
 app.include_router(live.router)
 app.include_router(assistant.router)
 app.include_router(ai.router)
+app.include_router(worktrack.router)
 # Voices, Rio and Jira need packages and models that the transcript-only
 # install leaves out, so their endpoints only exist in the full edition.
 if FULL_MODE:
