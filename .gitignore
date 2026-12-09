@@ -16,5 +16,7 @@ dist/
 archive_meetings/
 storage/
 ai_mom.db
+ai_mom.db.*
+*.db
 *.db-journal
 *.log

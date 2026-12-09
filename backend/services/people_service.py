@@ -41,11 +41,13 @@ def same_person(a: str, b: str) -> bool:
     return len(shorter) == 1 and shorter[0] == longer[0]
 
 
-def recognised_names(db: Session, meeting_id: str) -> List[str]:
-    rows = db.query(models.Person.name)\
-             .join(models.MeetingSpeaker, models.MeetingSpeaker.person_id == models.Person.id)\
-             .filter(models.MeetingSpeaker.meeting_id == meeting_id).all()
-    return [r[0] for r in rows]
+def recognised_names(db: Session, meeting_id: str, confirmed_only: bool = False) -> List[str]:
+    query = db.query(models.Person.name)\
+              .join(models.MeetingSpeaker, models.MeetingSpeaker.person_id == models.Person.id)\
+              .filter(models.MeetingSpeaker.meeting_id == meeting_id)
+    if confirmed_only:
+        query = query.filter(models.MeetingSpeaker.confirmed == 1)
+    return [r[0] for r in query.all()]
 
 
 def meeting_people(db: Session, meeting: models.Meeting) -> List[str]:
@@ -56,13 +58,15 @@ def meeting_people(db: Session, meeting: models.Meeting) -> List[str]:
 
 
 def sync_participants(db: Session, meeting_id: str) -> Optional[str]:
-    """Add people recognised by voice to the meeting's participants. Returns the
-    new participants text, or None when nothing changed. Doesn't commit."""
+    """Add people named by voice to the meeting's participants. Only names you
+    gave or confirmed: an automatic match can change later, and a wrong guess
+    written into the participants would stay there. Returns the new
+    participants text, or None when nothing changed. Doesn't commit."""
     meeting = db.get(models.Meeting, meeting_id)
     if not meeting:
         return None
     current = split_names(meeting.participants or "")
-    added = [n for n in recognised_names(db, meeting_id)
+    added = [n for n in recognised_names(db, meeting_id, confirmed_only=True)
              if not any(same_person(n, c) for c in current) and not same_person(n, meeting.host_name or "")]
     if not added:
         return None

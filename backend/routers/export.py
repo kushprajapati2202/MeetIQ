@@ -105,8 +105,9 @@ def _short(seconds: float) -> str:
     return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60:02d}:{s % 60:02d}"
 
 
-def _who(seg: dict) -> str:
-    return seg.get("speaker_name") or {"you": "You", "others": "Others"}.get(seg.get("speaker") or "", "")
+def _who(seg: dict, host: str = "") -> str:
+    """The voice's name, else the recorder's side: "me" (microphone) or "them" (call)."""
+    return seg.get("speaker_name") or {"me": host or "You", "them": "Others"}.get(seg.get("speaker") or "", "")
 
 
 @router.get("/transcript/{fmt}")
@@ -121,7 +122,7 @@ def download_transcript(meeting_id: str, fmt: str, db: Session = Depends(get_db)
     name = f"Transcript_{_clean_filename(meeting.title)}"
 
     def line(seg):
-        who = _who(seg)
+        who = _who(seg, meeting.host_name or "")
         return f"{who}: {seg['text']}" if who else seg["text"]
 
     if fmt == "txt":

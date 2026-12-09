@@ -40,8 +40,16 @@ TURNS_PER_SPEAKER = 12     # voiceprint = weighted mean of this many longest tur
 MERGE_SIMILARITY = 0.80    # two found speakers this alike are the same person
 MIN_SPEAKER_SECONDS = 8.0  # smaller speakers are folded into the nearest voice...
 FOLD_SIMILARITY = 0.65     # ...if at least this alike
-MATCH = 0.80               # named automatically from the library
-SUGGEST = 0.68             # only suggested
+# Naming from the library. Voiceprints taken from call audio share the call's
+# own sound, so different people scored 0.70-0.88 alike and the wrong person
+# often won by 0.01. Comparing them after removing the average voice of all
+# speakers found so far (the shared part) separates people far better: in
+# testing, different people dropped to ~0 similarity while the same person kept
+# 0.5-0.85. Until there are COHORT_MIN voices to average, raw scores are used.
+COHORT_MIN = 8
+CENTERED = {"match": 0.40, "margin": 0.12, "suggest": 0.25}
+RAW = {"match": 0.80, "margin": 0.05, "suggest": 0.68}
+MATCH_MIN_SECONDS = 20.0   # less speech than this: only ever a suggestion
 
 _extractor = None
 _extractor_lock = threading.Lock()
@@ -372,34 +380,56 @@ def person_centroids(db: Session) -> Dict[str, np.ndarray]:
     return {pid: _normalise(v) for pid, v in sums.items()}
 
 
+def cohort_mean(db: Session) -> Optional[np.ndarray]:
+    """Average voiceprint of every speaker found so far: what all voices (and the
+    call audio they travel through) have in common."""
+    vecs = [_from_blob(c) for (c,) in db.query(models.MeetingSpeaker.centroid).all()]
+    return np.mean(vecs, axis=0) if len(vecs) >= COHORT_MIN else None
+
+
 def _match_meeting(db: Session, speakers: List[models.MeetingSpeaker],
-                   library: Optional[Dict[str, np.ndarray]] = None) -> None:
-    """Name the meeting's unconfirmed speakers from the library, one person per
-    speaker, best matches first."""
+                   library: Optional[Dict[str, np.ndarray]] = None,
+                   mean: Optional[np.ndarray] = None, use_mean: bool = False) -> None:
+    """Name the meeting's unconfirmed speakers from the library.
+
+    A speaker is named automatically only when the match is clear: their best
+    person scores at least "match", leads the next person by "margin", isn't
+    already someone else in this meeting, and there is enough speech to trust the
+    voiceprint. Anything less is shown as a suggestion ("Is it X?") instead of a
+    name, since a wrong name is worse than "Speaker 2"."""
     library = person_centroids(db) if library is None else library
+    if not use_mean:
+        mean = cohort_mean(db)
+    limits = RAW if mean is None else CENTERED
+    view = (lambda v: v) if mean is None else (lambda v: _normalise(v - mean))
+    library = {pid: view(v) for pid, v in library.items()}
     taken = {s.person_id for s in speakers if s.confirmed and s.person_id}
     open_speakers = [s for s in speakers if not s.confirmed]
     for s in open_speakers:
         s.person_id, s.match_score, s.suggested_person_id, s.suggested_score = None, None, None, None
     if not library or not open_speakers:
         return
-    pairs = []
+    ranked = {}
     for s in open_speakers:
-        c = _from_blob(s.centroid)
-        for pid, pc in library.items():
-            if pid != s.rejected_person_id:
-                pairs.append((float(c @ pc), s, pid))
-    pairs.sort(key=lambda p: -p[0])
-    done = set()
-    for score, s, pid in pairs:
-        if s.id in done or score < SUGGEST:
+        c = view(_from_blob(s.centroid))
+        ranked[s.id] = sorted(((float(c @ pc), pid) for pid, pc in library.items()
+                               if pid != s.rejected_person_id), reverse=True)
+    # Clearest matches claim their person first.
+    def lead(s):
+        r = ranked[s.id]
+        return (r[0][0] - (r[1][0] if len(r) > 1 else 0.0)) if r else -1.0
+    for s in sorted(open_speakers, key=lead, reverse=True):
+        r = ranked[s.id]
+        if not r or r[0][0] < limits["suggest"]:
             continue
-        if score >= MATCH and pid not in taken:
-            s.person_id, s.match_score = pid, round(score, 3)
+        best, pid = r[0]
+        clear = (best >= limits["match"] and lead(s) >= limits["margin"]
+                 and (s.seconds or 0) >= MATCH_MIN_SECONDS and pid not in taken)
+        if clear:
+            s.person_id, s.match_score = pid, round(best, 3)
             taken.add(pid)
-            done.add(s.id)
-        elif s.suggested_person_id is None:
-            s.suggested_person_id, s.suggested_score = pid, round(score, 3)
+        else:
+            s.suggested_person_id, s.suggested_score = pid, round(best, 3)
 
 
 def learn(db: Session, speaker: models.MeetingSpeaker, person: models.Person) -> None:
@@ -421,11 +451,12 @@ def rematch_all(db: Session) -> int:
     """Re-check every meeting's unconfirmed speakers against the library.
     Returns how many speakers are now named."""
     library = person_centroids(db)
+    mean = cohort_mean(db)
     by_meeting: Dict[str, List[models.MeetingSpeaker]] = {}
     for s in db.query(models.MeetingSpeaker).all():
         by_meeting.setdefault(s.meeting_id, []).append(s)
     for speakers in by_meeting.values():
-        _match_meeting(db, speakers, library)
+        _match_meeting(db, speakers, library, mean, use_mean=True)
     db.commit()
     return sum(1 for ss in by_meeting.values() for s in ss if s.person_id and not s.confirmed)
 

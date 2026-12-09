@@ -22,10 +22,27 @@ async def lifespan(_app):
     job_service.mark_interrupted()
     meetings.start_trash_sweeper()
     _backfill_due_dates()
+    _rematch_voices()
     print(f"ℹ️ SmartMOM edition: {SMARTMOM_MODE}")
     if not SMARTMOM_TOKEN:
         print("ℹ️ SMARTMOM_TOKEN is not set: anyone who can reach this server can use it.")
     yield
+
+
+def _rematch_voices():
+    """Re-check automatic speaker names with the current matching rules (names
+    you gave are kept). Cheap: compares stored voiceprints, no audio."""
+    if not FULL_MODE:
+        return
+    from backend.database import SessionLocal
+    from backend.services import voice_service
+    db = SessionLocal()
+    try:
+        voice_service.rematch_all(db)
+    except Exception as e:
+        print(f"⚠️ Could not re-check speaker names: {e}")
+    finally:
+        db.close()
 
 
 def _backfill_due_dates():
