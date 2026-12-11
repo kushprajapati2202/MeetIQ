@@ -67,7 +67,7 @@ command -v npm >/dev/null || die "Node.js (npm) is required for the web app"
 say "Python packages ($($PYTHON --version))"
 [ -x venv/bin/python ] || "$PYTHON" -m venv venv
 venv/bin/pip install --upgrade pip >/dev/null
-venv/bin/pip install -r "requirements-${MODE}.txt"
+venv/bin/pip install -r "requirements-${MODE}.txt" -c constraints.txt
 
 # --------------------------------------------------------------- frontend --
 say "Web app packages"

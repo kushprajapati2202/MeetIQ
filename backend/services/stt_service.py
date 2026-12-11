@@ -325,6 +325,9 @@ def transcribe_audio(audio_path: str, meeting_title: str = "Meeting",
                 return _finalize(results)
         except Exception as ex:
             print(f"Whisper {STT_FALLBACK_MODEL_SIZE} note: {ex}")
+            # Whisper itself is broken (e.g. a package version it can't use). Say so,
+            # rather than saving a transcript that claims the meeting was silent.
+            raise RuntimeError(f"Whisper could not run: {ex}") from ex
 
     return [
         {
