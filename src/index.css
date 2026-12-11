@@ -4291,3 +4291,14 @@ html:not([data-theme='light']) .journey {
 .lb-last { max-width: 300px; font-size: 12.5px; }
 .lb-brief { margin-bottom: 12px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
 button.chip { cursor: pointer; font: inherit; font-size: 12px; }
+
+/* Tabs across the top of a grouped sidebar entry (New meeting, Meetings, Tracker) */
+.view-tabs {
+  flex: none;
+  align-self: flex-start;
+  margin-bottom: 18px;
+}
+
+.canvas--sheet .view-tabs {
+  margin-bottom: 10px;
+}

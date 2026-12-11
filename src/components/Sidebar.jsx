@@ -1,5 +1,6 @@
-import React from 'react';
-import { Waveform, Mic, History, Cpu, Lock, Upload, Search, ListChecks, Headphones, Sparkles, ChevronLeft, ChevronRight, Layers, Table, Trash, Calendar } from './Icons';
+import React, { useRef } from 'react';
+import { Waveform, Mic, History, Cpu, Lock, Search, ListChecks, Sparkles, ChevronLeft, ChevronRight, Layers } from './Icons';
+import { groupOf, groupViews } from './ViewTabs';
 
 export default function Sidebar({
   activeView,
@@ -24,7 +25,15 @@ export default function Sidebar({
     setActiveView(target);
   };
 
-  const isHistory = activeView === 'history' || activeView === 'details';
+  // Each grouped entry reopens the tab last used in it.
+  const current = groupOf(activeView);
+  const lastTab = useRef({});
+  if (current && activeView !== 'details') lastTab.current[current] = activeView;
+  const goGroup = (group) => {
+    const views = groupViews(group, features).map(([v]) => v);
+    const remembered = lastTab.current[group];
+    go(views.includes(remembered) ? remembered : views[0]);
+  };
 
   return (
     <aside className="sidebar">
@@ -41,40 +50,22 @@ export default function Sidebar({
       <div className="nav-label">Workspace</div>
 
       <button
-        className={`nav-link ${activeView === 'recorder' ? 'is-active' : ''}`}
-        onClick={() => go('recorder')}
-        title="Record"
+        className={`nav-link ${current === 'new' ? 'is-active' : ''}`}
+        onClick={() => goGroup('new')}
+        title="New meeting: record or import a file"
       >
         <Mic size={17} />
-        <span className="brand__text">Record</span>
+        <span className="brand__text">New meeting</span>
       </button>
 
       <button
-        className={`nav-link ${activeView === 'import' ? 'is-active' : ''}`}
-        onClick={() => go('import')}
-        title="Import file"
-      >
-        <Upload size={17} />
-        <span className="brand__text">Import file</span>
-      </button>
-
-      <button
-        className={`nav-link ${isHistory ? 'is-active' : ''}`}
-        onClick={() => go('history')}
-        title="Meetings"
+        className={`nav-link ${current === 'meetings' ? 'is-active' : ''}`}
+        onClick={() => goGroup('meetings')}
+        title={features.voices ? 'Meetings, voices and trash' : 'Meetings and trash'}
       >
         <History size={17} />
         <span className="brand__text">Meetings</span>
         {meetingCount > 0 && <span className="nav-link__count">{meetingCount}</span>}
-      </button>
-
-      <button
-        className={`nav-link ${activeView === 'trash' ? 'is-active' : ''}`}
-        onClick={() => go('trash')}
-        title="Trash"
-      >
-        <Trash size={17} />
-        <span className="brand__text">Trash</span>
       </button>
 
       {features.ai && (<>
@@ -111,43 +102,14 @@ export default function Sidebar({
       </button>
 
       <button
-        className={`nav-link ${activeView === 'journey' ? 'is-active' : ''}`}
-        onClick={() => go('journey')}
-        title="Feature journey"
-      >
-        <Calendar size={17} />
-        <span className="brand__text">Feature journey</span>
-      </button>
-
-      <button
-        className={`nav-link ${activeView === 'features' ? 'is-active' : ''}`}
-        onClick={() => go('features')}
-        title="AI work"
+        className={`nav-link ${current === 'tracker' ? 'is-active' : ''}`}
+        onClick={() => goGroup('tracker')}
+        title="Tracker: feature journey, AI work and AI sheet"
       >
         <Layers size={17} />
-        <span className="brand__text">AI work</span>
-      </button>
-
-      <button
-        className={`nav-link ${activeView === 'sheet' ? 'is-active' : ''}`}
-        onClick={() => go('sheet')}
-        title="AI sheet"
-      >
-        <Table size={17} />
-        <span className="brand__text">AI sheet</span>
+        <span className="brand__text">Tracker</span>
       </button>
       </>)}
-
-      {features.voices && (
-      <button
-        className={`nav-link ${activeView === 'voices' ? 'is-active' : ''}`}
-        onClick={() => go('voices')}
-        title="Voices"
-      >
-        <Headphones size={17} />
-        <span className="brand__text">Voices</span>
-      </button>
-      )}
 
       <div className="sidebar__foot">
         <button

@@ -322,7 +322,8 @@ def coverage(db, meeting_id: str) -> dict:
     can skip speech they took for silence (quiet call audio, a cut at a slice
     boundary), so long stretches without any line are listed as gaps."""
     rec = db.query(models.Recording).filter(models.Recording.meeting_id == meeting_id).first()
-    audio = rec.audio_path if rec and rec.audio_path and os.path.exists(rec.audio_path) else None
+    audio = next((p for p in ((rec.audio_path, rec.file_path) if rec else ())
+                  if p and os.path.exists(p)), None)
     audio_seconds = round(_probe_duration(audio), 1) if audio else 0.0
     spans = db.query(models.TranscriptSegment.start_time, models.TranscriptSegment.end_time)\
               .filter(models.TranscriptSegment.meeting_id == meeting_id)\

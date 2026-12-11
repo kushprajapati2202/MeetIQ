@@ -24,33 +24,34 @@ transcript edition the AI menus, Rio and Voices are hidden and their endpoints a
 
 ## 🚀 How to Run the Application
 
-### 1. Start the Backend Server (FastAPI)
-
-Run the following commands in your terminal:
-
 ```bash
 cd /var/www/ai_mom
+./start.sh
+```
+Open **http://localhost:3200**. One command, one address: the backend serves the page and
+rebuilds it first if the source changed. Ctrl+C stops it.
+
+- **Swagger docs**: `http://localhost:3200/docs`
+- The backend only listens on localhost.
+
+### While developing, or to open it from another machine
+
+```bash
+./start.sh --dev
+```
+Starts the backend with auto-reload and the Vite dev server with hot reload together.
+Open `http://localhost:5173`, or this machine's LAN IP on port 5173: Vite proxies `/api`,
+`/archive_meetings` and `/storage` to the backend. To require a password for that, see
+[Access and trash](#-access-and-trash).
+
+<details><summary>Starting the two servers by hand</summary>
+
+```bash
 source venv/bin/activate
-PYTHONPATH=. uvicorn backend.main:app --host 127.0.0.1 --port 3200
+PYTHONPATH=. uvicorn backend.main:app --host 127.0.0.1 --port 3200   # terminal 1
+npm run dev                                                          # terminal 2
 ```
-- **Backend API**: `http://localhost:3200`
-- **Interactive Swagger Docs**: `http://localhost:3200/docs`
-
-The backend only listens on localhost: the Vite dev server proxies `/api`, `/archive_meetings`
-and `/storage` to it, so the app still works when opened from another machine through Vite.
-To require a password for that, see [Access and trash](#-access-and-trash).
-
----
-
-### 2. Start the Frontend Server (Vite React)
-
-Open a second terminal window and run:
-
-```bash
-cd /var/www/ai_mom
-npm run dev
-```
-- **Web App Interface**: `http://localhost:5173`
+</details>
 
 ---
 
@@ -89,8 +90,7 @@ by OBS are marked *Still recording*.
 Point it at another folder with:
 
 ```bash
-RECORDINGS_WATCH_DIR=/path/to/obs/recordings \
-  PYTHONPATH=. uvicorn backend.main:app --host 127.0.0.1 --port 3200
+RECORDINGS_WATCH_DIR=/path/to/obs/recordings ./start.sh
 ```
 
 Files from anywhere else can still be uploaded from the same page.
@@ -186,7 +186,7 @@ Everything runs on the local Ollama server; nothing leaves the machine.
 | **Glossary** also biases Whisper towards the right spellings | Transcript → 📖 | — |
 | **Follow-up email** and **translation** of the minutes | Minutes → ✉ / 🌐 | picker (translation prefers `gemma3:4b`) |
 | **Screen-share capture**: imported videos yield a frame per slide change; a vision model reads them and the text feeds the minutes and chat | Meeting → *Screens* | `gemma3:4b` |
-| **Running summary** while recording live (off by default, `LIVE_SUMMARY=1`) | Record page | `llama3.2:1b` |
+| **Running summary** while recording live (off by default, `LIVE_SUMMARY=1`) | Record page | `llama3.2` (same as minutes) |
 
 Models used beyond the chat model:
 
@@ -222,7 +222,7 @@ A GPU makes all of this 10–50× faster.
 | `OLLAMA_TIMEOUT` | `900` | Seconds before a single Ollama call is abandoned. |
 | `OLLAMA_EMBED_MODEL` | `nomic-embed-text` | Model for semantic search. |
 | `OLLAMA_VISION_MODEL` | `gemma3:4b` | Model that reads screen-share frames. |
-| `OLLAMA_LIVE_MODEL` | `llama3.2:1b` | Model for the running summary while recording. |
+| `OLLAMA_LIVE_MODEL` | same as `OLLAMA_MODEL` | Model for the running summary while recording. Set `llama3.2:1b` for a faster summary (loads a second model). |
 | `LIVE_SUMMARY` / `LIVE_SUMMARY_MIN_SECONDS` | `0` / `60` | Turn the running summary on, or change how much new speech triggers an update. |
 | `LIVE_STT_THREADS` | `2` | CPU threads for the live transcript while recording. |
 | `OLLAMA_ALLOWED_FAMILIES` | llama, mistral, gemma, phi, embedders | Model policy allow-list (the part of the name before `:`). Chinese-origin models stay blocked. |
@@ -287,7 +287,7 @@ then it is cached for 3 minutes.
 | `TRASH_RETENTION_DAYS` | `30` | Days a deleted meeting stays restorable before it and its files are removed. |
 
 ```bash
-SMARTMOM_TOKEN=choose-a-long-secret PYTHONPATH=. uvicorn backend.main:app --host 127.0.0.1 --port 3200
+SMARTMOM_TOKEN=choose-a-long-secret ./start.sh
 ```
 
 ---
@@ -346,7 +346,8 @@ Override any of these as environment variables before starting the backend:
 
 | Variable | Default | Effect |
 |---|---|---|
-| `STT_WORKERS` | `min(6, cores/2)` | Parallel chunk workers. Each holds its own copy of the model in RAM. |
+| `STT_WORKERS` | `2` | Parallel chunk workers. Each holds its own copy of the model in RAM. |
+| `AUDIO_CACHE_DAYS` | `3` | Days the cleaned `audio_extracted.wav` is kept after a meeting is transcribed. It is made again from the original recording when needed. `0` keeps it. |
 | `STT_THREADS_PER_WORKER` | `cores / workers` | CTranslate2 threads per worker. `workers × threads` should stay ≤ logical cores. |
 | `STT_CHUNK_SECONDS` | `420` | Target chunk length. Cuts snap to the nearest silence. |
 | `STT_PARALLEL_MIN_SECONDS` | `240` | Recordings shorter than this run single-pass. |
@@ -358,7 +359,7 @@ Example — maximum accuracy over speed:
 
 ```bash
 STT_BEAM_SIZE=5 STT_MODEL_SIZE=small.en \
-  PYTHONPATH=. uvicorn backend.main:app --host 127.0.0.1 --port 3200
+  ./start.sh
 ```
 
 ---
@@ -377,16 +378,10 @@ captured with no prompt and no indicator.
 The backend and Vite run in WSL2, but the meeting audio lives on Windows. Run the
 Electron shell from **Windows**, pointed at the Vite dev server:
 
-1. **In WSL2**, start the backend and frontend as usual:
+1. **In WSL2**, start the backend and the Vite dev server:
 
    ```bash
-   cd /var/www/ai_mom
-   source venv/bin/activate
-   PYTHONPATH=. uvicorn backend.main:app --host 127.0.0.1 --port 3200
-   ```
-
-   ```bash
-   cd /var/www/ai_mom && npm run dev
+   cd /var/www/ai_mom && ./start.sh --dev
    ```
 
 2. **In Windows PowerShell**, install and launch the shell (first run downloads

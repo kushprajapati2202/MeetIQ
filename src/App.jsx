@@ -26,6 +26,7 @@ import useJobs from './lib/useJobs';
 import { Trash, Alert } from './components/Icons';
 import { streamEvents, jsonFetch } from './lib/ai';
 import { loadFeatures, features } from './lib/features';
+import ViewTabs from './components/ViewTabs';
 
 const API_BASE = '/api';
 
@@ -615,6 +616,8 @@ function Workspace() {
         />
 
         <main className={`canvas ${activeView === 'sheet' ? 'canvas--sheet' : ''} ${['details', 'rio', 'sheet', 'journey'].includes(activeView) ? '' : 'canvas--narrow'}`}>
+          {!isRecordingActive && <ViewTabs activeView={activeView} onSelect={safeSetActiveView} features={F} />}
+
           {activeView === 'recorder' && (
             <SilentRecorder
               currentMeeting={null}

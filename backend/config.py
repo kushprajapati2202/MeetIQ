@@ -44,9 +44,11 @@ def _env_int(name: str, default: int) -> int:
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 
 # llama3.2:latest is the 3B model. The 1B one is noticeably weaker at structured
-# minutes; it is still used for the cheap running summary during live recording.
+# minutes. The live running summary (LIVE_SUMMARY=1) uses the same model by
+# default, so only one chat model is ever held in RAM; set OLLAMA_LIVE_MODEL to
+# llama3.2:1b for a faster summary at the cost of a second loaded model.
 DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:latest")
-OLLAMA_LIVE_MODEL = os.getenv("OLLAMA_LIVE_MODEL", "llama3.2:1b")
+OLLAMA_LIVE_MODEL = os.getenv("OLLAMA_LIVE_MODEL", DEFAULT_OLLAMA_MODEL)
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
 OLLAMA_VISION_MODEL = os.getenv("OLLAMA_VISION_MODEL", "gemma3:4b")
 
@@ -167,7 +169,9 @@ STT_CHUNK_SECONDS = _env_int("STT_CHUNK_SECONDS", 420)
 # CTranslate2 defaults to only 4 CPU threads regardless of machine size, so both
 # of these are set explicitly. workers x threads should stay at or below the
 # logical core count; each worker holds its own copy of the model in RAM.
-_DEFAULT_WORKERS = max(1, min(6, _CPU_COUNT // 2))
+# Two workers by default: each extra one adds a full model copy (~0.5 GB) for a
+# small gain on long recordings. Raise STT_WORKERS on a machine with RAM to spare.
+_DEFAULT_WORKERS = max(1, min(2, _CPU_COUNT // 2))
 STT_WORKERS = _env_int("STT_WORKERS", _DEFAULT_WORKERS)
 STT_THREADS_PER_WORKER = _env_int(
     "STT_THREADS_PER_WORKER", max(1, _CPU_COUNT // _DEFAULT_WORKERS)
@@ -212,6 +216,10 @@ RIO_TTS_THREADS = _env_int("RIO_TTS_THREADS", 4)
 # ---------------------------------------------------------------------------
 # Deleted meetings stay restorable this many days before they are removed for good.
 TRASH_RETENTION_DAYS = _env_int("TRASH_RETENTION_DAYS", 30)
+# audio_extracted.wav (the cleaned 16 kHz copy Whisper reads) is a cache: it is
+# made again from the original recording whenever a meeting is re-transcribed.
+# Once a meeting has a transcript it is deleted after this many days. 0 keeps it.
+AUDIO_CACHE_DAYS = _env_int("AUDIO_CACHE_DAYS", 3)
 # When set, every API, recording and file request needs this token (sign-in
 # page, then a cookie). Leave empty on a machine only you can reach.
 SMARTMOM_TOKEN = os.getenv("SMARTMOM_TOKEN", "").strip()

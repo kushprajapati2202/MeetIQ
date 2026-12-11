@@ -125,8 +125,8 @@ fi
 # ------------------------------------------------------------------- done --
 say "Done: SmartMOM ${MODE} edition"
 cat <<EOF
-  Start the backend:   PYTHONPATH=. venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 3200
-  Start the web app:   npm run dev        then open http://localhost:5173
+  Start SmartMOM:      ./start.sh         then open http://localhost:3200
+  While developing:    ./start.sh --dev   then open http://localhost:5173
 
   Switch edition later: ./install.sh --$( [ "$MODE" = full ] && echo transcript || echo full )
 EOF

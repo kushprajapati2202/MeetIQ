@@ -226,7 +226,10 @@ def purge_expired(db: Session) -> int:
 
 
 def start_trash_sweeper() -> None:
-    """Empty expired meetings from the trash at start-up and then daily."""
+    """Empty expired meetings from the trash and drop cached meeting audio,
+    at start-up and then daily."""
+    from backend.services import audio_cache
+
     def loop():
         while True:
             db = SessionLocal()
@@ -234,6 +237,10 @@ def start_trash_sweeper() -> None:
                 purge_expired(db)
             except Exception as e:
                 print(f"⚠️ Trash sweep failed: {e!r}")
+            try:
+                audio_cache.prune(db)
+            except Exception as e:
+                print(f"⚠️ Audio cache sweep failed: {e!r}")
             finally:
                 db.close()
             time.sleep(24 * 3600)

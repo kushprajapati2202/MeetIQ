@@ -1,4 +1,5 @@
 """Voice library: named people, the speakers found in each meeting, and naming them."""
+import os
 import subprocess
 from typing import Optional
 
@@ -173,7 +174,9 @@ def speaker_clip(speaker_id: str, db: Session = Depends(get_db)):
     if not speaker or not rec:
         raise HTTPException(status_code=404, detail="Clip not available")
     use_original = rec.channel_layout == "dual" and speaker.channel in ("left", "right")
-    source = rec.file_path if use_original else (rec.audio_path or rec.file_path)
+    # The cleaned WAV may have been removed to save space (audio_cache).
+    has_wav = rec.audio_path and os.path.isfile(rec.audio_path)
+    source = rec.file_path if use_original or not has_wav else rec.audio_path
     pan = ["-af", "pan=mono|c0=c0" if speaker.channel == "left" else "pan=mono|c0=c1"] if use_original else []
     duration = max(1.0, min(12.0, speaker.sample_end - speaker.sample_start))
     res = subprocess.run(
