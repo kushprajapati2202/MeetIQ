@@ -43,8 +43,8 @@ export default function App() {
       })
       .catch(() => setAuth('ok')); // backend down: let the app show its usual errors
     const onRequired = () => setAuth('required');
-    window.addEventListener('smartmom:auth-required', onRequired);
-    return () => window.removeEventListener('smartmom:auth-required', onRequired);
+    window.addEventListener('meetiq:auth-required', onRequired);
+    return () => window.removeEventListener('meetiq:auth-required', onRequired);
   }, []);
 
   if (auth === 'checking') return null;
@@ -60,7 +60,7 @@ function Workspace() {
   const [rioFocus, setRioFocus] = useState(() => F.rio && window.location.hash === '#rio');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
-      return localStorage.getItem('smartmom-sidebar') === 'collapsed';
+      return localStorage.getItem('meetiq-sidebar') === 'collapsed';
     } catch (e) {
       return false;
     }
@@ -162,12 +162,12 @@ function Workspace() {
 
   // The desktop app shows Rio's state in the tray and brings the window up when it wakes.
   useEffect(() => {
-    if (!F.rio || !window.smartmom?.rioState) return undefined;
+    if (!F.rio || !window.meetiq?.rioState) return undefined;
     let last = null;
     return getRio().subscribe((snap) => {
       if (snap.state !== last) {
         last = snap.state;
-        window.smartmom.rioState(snap.state);
+        window.meetiq.rioState(snap.state);
       }
     });
   }, []);
@@ -182,7 +182,7 @@ function Workspace() {
       }
     };
     window.addEventListener('keydown', onKey);
-    const offDesktop = window.smartmom?.onRioShortcut?.(() => getRio().pushToTalk());
+    const offDesktop = window.meetiq?.onRioShortcut?.(() => getRio().pushToTalk());
     return () => {
       window.removeEventListener('keydown', onKey);
       if (typeof offDesktop === 'function') offDesktop();
@@ -213,7 +213,7 @@ function Workspace() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
-      localStorage.setItem('smartmom-theme', theme);
+      localStorage.setItem('meetiq-theme', theme);
     } catch (e) {
       /* storage unavailable — the theme still applies for this session */
     }
@@ -223,7 +223,7 @@ function Workspace() {
 
   const toggleSidebar = () => setSidebarCollapsed((collapsed) => {
     try {
-      localStorage.setItem('smartmom-sidebar', collapsed ? 'expanded' : 'collapsed');
+      localStorage.setItem('meetiq-sidebar', collapsed ? 'expanded' : 'collapsed');
     } catch (e) {
       /* storage unavailable — the choice still applies for this session */
     }

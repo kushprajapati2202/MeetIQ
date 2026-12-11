@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Lock } from './Icons';
 
-// Shown when the server runs with SMARTMOM_TOKEN and this browser hasn't signed in.
+// Shown when the server runs with MEETIQ_TOKEN and this browser hasn't signed in.
 export default function SignIn({ onSignedIn }) {
   const [token, setToken] = useState('');
   const [error, setError] = useState('');
@@ -32,8 +32,8 @@ export default function SignIn({ onSignedIn }) {
         <div className="dialog__icon" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
           <Lock size={21} />
         </div>
-        <h3>Sign in to SmartMOM</h3>
-        <p>This server is protected. Enter the access token it was started with (SMARTMOM_TOKEN).</p>
+        <h3>Sign in to MeetIQ</h3>
+        <p>This server is protected. Enter the access token it was started with (MEETIQ_TOKEN).</p>
         <input className="field" type="password" autoFocus value={token} placeholder="Access token"
           onChange={(e) => setToken(e.target.value)} style={{ marginTop: 16 }} aria-label="Access token" />
         {error && <p style={{ color: 'var(--danger)', marginTop: 8 }}>{error}</p>}

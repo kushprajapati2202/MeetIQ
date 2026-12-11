@@ -4,7 +4,7 @@ const { app, BrowserWindow, session, desktopCapturer, screen, shell, globalShort
 const path = require('path');
 
 /**
- * SmartMOM desktop shell.
+ * MeetIQ desktop shell.
  *
  * The whole reason this exists: a page running in a normal browser can never
  * skip the "Choose what to share" dialog or hide the sharing indicator — the
@@ -12,13 +12,14 @@ const path = require('path');
  * request itself, so getDisplayMedia() in the renderer resolves straight to the
  * primary screen with system audio, with no dialog and no indicator.
  *
- * The renderer is the unmodified SmartMOM frontend, loaded over HTTP from the
+ * The renderer is the unmodified MeetIQ frontend, loaded over HTTP from the
  * Vite dev server (which proxies /api and /archive_meetings to FastAPI).
  */
 
-// Where the frontend is being served. Override with SMARTMOM_URL when the dev
+// Where the frontend is being served. Override with MEETIQ_URL when the dev
 // server runs on another host/port (e.g. a WSL IP instead of localhost).
-const APP_URL = process.env.SMARTMOM_URL || 'http://localhost:5173';
+// SMARTMOM_* are the names from before the app was called MeetIQ.
+const APP_URL = process.env.MEETIQ_URL || process.env.SMARTMOM_URL || 'http://localhost:5173';
 
 // 'loopback' captures the system audio render stream. Windows supports it;
 // elsewhere we fall back to no system audio and let the microphone path carry.
@@ -40,7 +41,7 @@ function pickPrimaryScreen(sources) {
     const match = sources.find((s) => String(s.display_id) === primaryId);
     if (match) return match;
   } catch (err) {
-    console.warn('[smartmom] could not resolve the primary display:', err.message);
+    console.warn('[meetiq] could not resolve the primary display:', err.message);
   }
   return sources[0];
 }
@@ -56,18 +57,18 @@ function installCaptureHandlers(ses) {
         .then((sources) => {
           const source = pickPrimaryScreen(sources);
           if (!source) {
-            console.error('[smartmom] no screen sources available');
+            console.error('[meetiq] no screen sources available');
             callback({});
             return;
           }
           console.log(
-            `[smartmom] capturing "${source.name}"` +
+            `[meetiq] capturing "${source.name}"` +
               (canLoopback ? ' with system audio (loopback)' : ' (no system audio on this platform)')
           );
           callback(canLoopback ? { video: source, audio: 'loopback' } : { video: source });
         })
         .catch((err) => {
-          console.error('[smartmom] desktopCapturer failed:', err);
+          console.error('[meetiq] desktopCapturer failed:', err);
           callback({});
         });
     },
@@ -75,7 +76,7 @@ function installCaptureHandlers(ses) {
     { useSystemPicker: false }
   );
 
-  // Auto-grant only what SmartMOM actually uses, and deny the rest (geolocation,
+  // Auto-grant only what MeetIQ actually uses, and deny the rest (geolocation,
   // USB, serial, notifications, …). The two handlers accept different permission
   // vocabularies, so they get their own sets — 'display-capture' is only ever
   // passed to the request handler, and clipboard access has to be allowed here or
@@ -113,7 +114,7 @@ function createWindow() {
     backgroundColor: '#08080b',
     show: false,
     autoHideMenuBar: true,
-    title: 'SmartMOM',
+    title: 'MeetIQ',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -125,10 +126,10 @@ function createWindow() {
     }
   });
 
-  // Keep SmartMOM out of every screen share and screenshot (Windows 10 2004+
+  // Keep MeetIQ out of every screen share and screenshot (Windows 10 2004+
   // and macOS): when you share your screen in Teams / Meet / Zoom, others
-  // never see the recorder. SMARTMOM_SHOW_IN_SHARE=1 turns this off.
-  if (process.env.SMARTMOM_SHOW_IN_SHARE !== '1') mainWindow.setContentProtection(true);
+  // never see the recorder. MEETIQ_SHOW_IN_SHARE=1 turns this off.
+  if ((process.env.MEETIQ_SHOW_IN_SHARE || process.env.SMARTMOM_SHOW_IN_SHARE) !== '1') mainWindow.setContentProtection(true);
 
   mainWindow.once('ready-to-show', () => {
     if (!startHidden) mainWindow.show();
@@ -143,8 +144,8 @@ function createWindow() {
 
   mainWindow.webContents.on('did-fail-load', (_e, code, description) => {
     console.error(
-      `[smartmom] could not load ${APP_URL} (${code} ${description}).\n` +
-        '           Start the backend and `npm run dev` first, or set SMARTMOM_URL.'
+      `[meetiq] could not load ${APP_URL} (${code} ${description}).\n` +
+        '           Start the backend and `npm run dev` first, or set MEETIQ_URL.'
     );
   });
 
@@ -174,7 +175,7 @@ function registerRioShortcut() {
     mainWindow.focus();
     mainWindow.webContents.send('rio:push-to-talk');
   });
-  if (!ok) console.warn(`[smartmom] ${RIO_SHORTCUT} is taken by another app; Rio's global shortcut is off.`);
+  if (!ok) console.warn(`[meetiq] ${RIO_SHORTCUT} is taken by another app; Rio's global shortcut is off.`);
 }
 
 function showWindow() {
@@ -187,9 +188,9 @@ function showWindow() {
 function createTray() {
   const icon = nativeImage.createFromPath(path.join(__dirname, 'tray.png'));
   tray = new Tray(icon);
-  tray.setToolTip('SmartMOM · Rio');
+  tray.setToolTip('MeetIQ · Rio');
   const menu = () => Menu.buildFromTemplate([
-    { label: 'Open SmartMOM', click: showWindow },
+    { label: 'Open MeetIQ', click: showWindow },
     { label: 'Talk to Rio (Ctrl+Shift+Space)', click: () => { showWindow(); mainWindow.webContents.send('rio:push-to-talk'); } },
     { type: 'separator' },
     {
@@ -210,7 +211,7 @@ function createTray() {
 // taking focus from whatever you are typing in.
 ipcMain.on('rio:state', (_e, state) => {
   const labels = { off: 'off', wake: 'waiting for “Hey Rio”', listening: 'listening', thinking: 'thinking', speaking: 'speaking' };
-  tray?.setToolTip(`SmartMOM · Rio ${labels[state] || ''}`);
+  tray?.setToolTip(`MeetIQ · Rio ${labels[state] || ''}`);
   if (state === 'listening' && mainWindow && !mainWindow.isVisible()) mainWindow.showInactive();
 });
 

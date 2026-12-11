@@ -9,8 +9,8 @@ import { features } from '../lib/features';
 
 // Set by the Electron preload. In the desktop shell the main process answers
 // getDisplayMedia() directly, so there is no picker dialog to explain.
-const DESKTOP = typeof window !== 'undefined' && window.smartmom && window.smartmom.isDesktop;
-const DESKTOP_SYSTEM_AUDIO = Boolean(DESKTOP && window.smartmom.hasSystemAudio);
+const DESKTOP = typeof window !== 'undefined' && window.meetiq && window.meetiq.isDesktop;
+const DESKTOP_SYSTEM_AUDIO = Boolean(DESKTOP && window.meetiq.hasSystemAudio);
 
 // Live transcript: the recording is sent to the backend in pieces this often and
 // transcribed as it arrives, so lines show up roughly a minute behind speech.

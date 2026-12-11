@@ -33,7 +33,7 @@ MERGE_MAX_CHARS = 700
 NOTES_CACHE_DIR = STORAGE_DIR / "mom_notes_cache"
 
 SYSTEM_PROMPT = (
-    "You are SmartMOM AI. You write Minutes of Meeting (MOM) in Markdown as a numbered list of "
+    "You are MeetIQ AI. You write Minutes of Meeting (MOM) in Markdown as a numbered list of "
     "key points, one per topic discussed, in the order they came up.\n"
     "RULES:\n"
     "1. Each point is a short bold topic name, a colon, then 1-2 plain sentences saying WHO said, "

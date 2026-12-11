@@ -47,7 +47,7 @@ export default function GlossaryModal({ onClose, showToast }) {
           value={text}
           disabled={loading}
           onChange={(e) => setText(e.target.value)}
-          placeholder={'ACL Digital\nKubernetes\nPriya Sharma\nSmartMOM'}
+          placeholder={'ACL Digital\nKubernetes\nPriya Sharma\nMeetIQ'}
         />
         <div className="dialog__actions">
           <button className="btn btn--ghost" onClick={onClose}>Cancel</button>

@@ -5,9 +5,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-_DB_DIR = tempfile.mkdtemp(prefix="smartmom-tests-")
+_DB_DIR = tempfile.mkdtemp(prefix="meetiq-tests-")
 os.environ["DATABASE_URL"] = f"sqlite:///{_DB_DIR}/test.db"
-os.environ.pop("SMARTMOM_TOKEN", None)
+os.environ.pop("MEETIQ_TOKEN", None)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest  # noqa: E402

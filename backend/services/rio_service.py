@@ -34,7 +34,7 @@ from backend.services import llm, search_service
 from backend.services.glossary import whisper_prompt_terms
 
 HTTP_TIMEOUT = 8
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) SmartMOM-Rio/1.0"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) MeetIQ-Rio/1.0"
 KEEP_ALIVE = "30m"  # keep the model loaded between questions
 SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
 

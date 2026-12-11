@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SmartMOM installer.
+# MeetIQ installer.
 #
 #   ./install.sh               asks which edition to install
 #   ./install.sh --transcript  record / import + Whisper transcript + exports (light)
@@ -29,7 +29,7 @@ esac
 if [ -z "$MODE" ]; then
   cat <<'EOF'
 
-  Which SmartMOM do you want?
+  Which MeetIQ do you want?
 
     1) Transcript only  - record or import meetings, Whisper transcript with
                           word timing, export to TXT / Word / PDF / subtitles.
@@ -74,10 +74,10 @@ say "Web app packages"
 npm install --no-audit --no-fund
 
 # ------------------------------------------------------------------- .env --
-# Keep every other setting; only SMARTMOM_MODE is replaced.
+# Keep every other setting; only MEETIQ_MODE is replaced.
 touch .env
-grep -v '^SMARTMOM_MODE=' .env > .env.tmp || true
-echo "SMARTMOM_MODE=${MODE}" >> .env.tmp
+grep -v '^\(MEETIQ\|SMARTMOM\)_MODE=' .env > .env.tmp || true
+echo "MEETIQ_MODE=${MODE}" >> .env.tmp
 mv .env.tmp .env
 
 # ----------------------------------------------------------------- models --
@@ -123,9 +123,9 @@ if [ "$MODE" = full ]; then
 fi
 
 # ------------------------------------------------------------------- done --
-say "Done: SmartMOM ${MODE} edition"
+say "Done: MeetIQ ${MODE} edition"
 cat <<EOF
-  Start SmartMOM:      ./start.sh         then open http://localhost:3200
+  Start MeetIQ:      ./start.sh         then open http://localhost:3200
   While developing:    ./start.sh --dev   then open http://localhost:5173
 
   Switch edition later: ./install.sh --$( [ "$MODE" = full ] && echo transcript || echo full )

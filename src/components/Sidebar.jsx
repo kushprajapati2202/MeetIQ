@@ -37,12 +37,12 @@ export default function Sidebar({
 
   return (
     <aside className="sidebar">
-      <button className="brand" onClick={() => go('recorder')} title="SmartMOM">
+      <button className="brand" onClick={() => go('recorder')} title="MeetIQ">
         <span className="brand__mark">
           <Waveform size={18} />
         </span>
         <span className="brand__text">
-          <span className="brand__name">SmartMOM</span>
+          <span className="brand__name">MeetIQ</span>
           <span className="brand__tag">Meeting Intelligence</span>
         </span>
       </button>

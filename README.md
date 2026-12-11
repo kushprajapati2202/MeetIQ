@@ -1,6 +1,8 @@
-# 🎙️ AI Meeting Intelligence (SmartMOM)
+# 🎙️ MeetIQ
 
 An AI-powered Meeting Intelligence platform with real-time OBS dual audio level meters, word-timestamped Whisper transcription, and local Ollama point-to-point Minutes of Meeting (MOM) generation.
+
+> MeetIQ was called SmartMOM. Settings with the old `SMARTMOM_*` names still work, and saved browser preferences carry over.
 
 ---
 
@@ -16,7 +18,7 @@ cd /var/www/ai_mom
 | **1) Transcript only** | Record or import meetings, live + full Whisper transcript with word timing, recording health checks, export to TXT / Word / PDF / SRT / VTT. Nothing runs in the background after a transcript. | ~1 GB disk. No Ollama. |
 | **2) Full** | Everything above, plus AI minutes, action items, chat and search across meetings, insights, transcript clean-up, slide reading, speaker voices and the Rio assistant. | Ollama + ~4–8 GB of models, 8 GB+ RAM. |
 
-The choice is saved as `SMARTMOM_MODE=transcript|full` in `.env`. Switch at any time with
+The choice is saved as `MEETIQ_MODE=transcript|full` in `.env`. Switch at any time with
 `./install.sh --full` or `./install.sh --transcript` (restart the backend afterwards). In the
 transcript edition the AI menus, Rio and Voices are hidden and their endpoints are not loaded.
 
@@ -134,7 +136,7 @@ screen is captured at 1–2 fps (enough for slide frames) and the level meters u
 The full transcript, minutes, voices and search all run after you stop.
 
 Chrome slows timers in background tabs, so slide capture and live uploads may run less often
-while the SmartMOM tab is hidden. Nothing is lost; the audio itself is unaffected.
+while the MeetIQ tab is hidden. Nothing is lost; the audio itself is unaffected.
 
 ---
 
@@ -282,12 +284,12 @@ then it is cached for 3 minutes.
 
 | Variable | Default | Effect |
 |---|---|---|
-| `SMARTMOM_TOKEN` | *(empty)* | When set, every API, file and WebSocket request needs this token. The app shows a sign-in page and keeps a 30-day cookie; scripts can send `Authorization: Bearer <token>`. |
-| `SMARTMOM_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Other web pages allowed to call the API from a browser (CORS). The app itself doesn't need this. |
+| `MEETIQ_TOKEN` | *(empty)* | When set, every API, file and WebSocket request needs this token. The app shows a sign-in page and keeps a 30-day cookie; scripts can send `Authorization: Bearer <token>`. |
+| `MEETIQ_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Other web pages allowed to call the API from a browser (CORS). The app itself doesn't need this. |
 | `TRASH_RETENTION_DAYS` | `30` | Days a deleted meeting stays restorable before it and its files are removed. |
 
 ```bash
-SMARTMOM_TOKEN=choose-a-long-secret ./start.sh
+MEETIQ_TOKEN=choose-a-long-secret ./start.sh
 ```
 
 ---
@@ -306,7 +308,7 @@ They use a throwaway database with Ollama and Whisper stubbed, so no server or m
 
 ## 🗨️ Rio, the Voice Assistant
 
-Talk to SmartMOM like Siri or Gemini. Open **Rio assistant** in the sidebar, use the floating orb on any page, or open `http://localhost:5173/#rio` for a full-screen focus mode.
+Talk to MeetIQ like Siri or Gemini. Open **Rio assistant** in the sidebar, use the floating orb on any page, or open `http://localhost:5173/#rio` for a full-screen focus mode.
 
 - **Talk**: press the orb, the **Talk** button or **Space**. **Ctrl+Shift+Space** works from any page (system-wide in the desktop app).
 - **Wake word**: a small keyword model (sherpa-onnx, in `storage/models/`) listens for the *sound* of “Hey Rio” (also “Hi/OK/Hello Rio”, “Hey Riyo”), so accents don't break it the way matching transcribed text did. The browser streams the mic to `/api/rio/wake` over a WebSocket; nothing is transcribed until Rio wakes. Tested: 0 false wakes in 4.5 hours of recorded meetings. Tune with `RIO_WAKE_SCORE` / `RIO_WAKE_THRESHOLD`.
@@ -318,7 +320,7 @@ Talk to SmartMOM like Siri or Gemini. Open **Rio assistant** in the sidebar, use
 - **Interrupt**: talk over Rio and it goes quiet at once, as soon as it hears a voice louder than its own echo. Ask something new and it answers that; if it was only noise, it carries on from the sentence it was saying. *“Stop”* or **Esc** ends the answer.
 - **Live voice**: Rio's own neural voice (Piper, in `storage/models/`) is generated on the server phrase by phrase while the answer is still being written and streamed to the page, so Rio starts talking about as soon as it has its first words. The text appears as it is spoken, like live captions. Choose *System default* under **Voice** to use the browser's voices instead (they only start after the text).
 - **Memory**: *“Remember that I live in Ahmedabad”*, *“My name is …”*, *“Forget …”*. Facts are listed and editable in the Memory panel. Conversations are saved and can be reopened.
-- **Skills**: weather (Open-Meteo), web search (DuckDuckGo, Wikipedia fallback), your meetings and action items, math, timers and reminders, opening websites (*“open YouTube”*) and SmartMOM pages (*“open action items”*, *“start a recording”*).
+- **Skills**: weather (Open-Meteo), web search (DuckDuckGo, Wikipedia fallback), your meetings and action items, math, timers and reminders, opening websites (*“open YouTube”*) and MeetIQ pages (*“open action items”*, *“start a recording”*).
 - **Indian English**: recognition defaults to *English (India)* (this only affects listening; the speaking voice is the system default unless you pick one in Settings). Local Whisper is steered with names from the Voices library, Rio's memory and the glossary, so add people there to have their names recognised.
 - **Speech**: *Automatic* uses the browser's recogniser (Chrome/Edge; it sends audio to Google) and falls back to **Local Whisper** (private, runs on this machine), which is always used in the desktop app. Answers are spoken with the browser's voices; pick one in Settings.
 - Rio pauses while a meeting is being recorded, so it never answers the meeting.
@@ -403,11 +405,11 @@ must not overwrite the Linux `node_modules` in the repo root.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SMARTMOM_URL` | `http://localhost:5173` | Where the frontend is served. Set this if Vite runs on another host/port. |
-| `SMARTMOM_SHOW_IN_SHARE` | *(empty)* | The SmartMOM window is hidden from screen shares and screenshots, so people in the call never see the recorder. Set to `1` to show it. |
+| `MEETIQ_URL` | `http://localhost:5173` | Where the frontend is served. Set this if Vite runs on another host/port. |
+| `MEETIQ_SHOW_IN_SHARE` | *(empty)* | The MeetIQ window is hidden from screen shares and screenshots, so people in the call never see the recorder. Set to `1` to show it. |
 
 ```powershell
-$env:SMARTMOM_URL="http://172.20.1.5:5173"; npm start
+$env:MEETIQ_URL="http://172.20.1.5:5173"; npm start
 ```
 
 ### Platform support
@@ -417,6 +419,6 @@ System audio is captured with Electron's `loopback` device, which is
 but records the microphone only — the recorder screen says so when it detects
 this.
 
-The frontend detects the shell through `window.smartmom` (set by
+The frontend detects the shell through `window.meetiq` (set by
 `desktop/preload.cjs`) and hides the browser-only "Share system audio" guidance.
 Opened in a normal browser the app is unchanged, dialog and all.

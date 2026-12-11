@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 // Lets the frontend tell it is running in the desktop shell, so it can drop the
 // "turn on Share system audio" instructions that only apply in a browser.
-contextBridge.exposeInMainWorld('smartmom', {
+contextBridge.exposeInMainWorld('meetiq', {
   isDesktop: true,
   platform: process.platform,
   // System audio is captured via loopback, which is Windows-only for now.

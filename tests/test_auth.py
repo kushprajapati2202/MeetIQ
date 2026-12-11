@@ -5,7 +5,7 @@ from backend import auth
 
 @pytest.fixture
 def token(monkeypatch):
-    monkeypatch.setattr(auth, "SMARTMOM_TOKEN", "s3cret")
+    monkeypatch.setattr(auth, "MEETIQ_TOKEN", "s3cret")
 
 
 def test_open_without_token(client):

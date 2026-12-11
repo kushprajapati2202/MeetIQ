@@ -53,7 +53,7 @@ export function saveSettings(settings) {
 export const SpeechRecognitionImpl = typeof window !== 'undefined'
   && (window.SpeechRecognition || window.webkitSpeechRecognition);
 // Chrome's recogniser needs Google's servers; Electron ships the API without access to them.
-export const browserSttAvailable = Boolean(SpeechRecognitionImpl) && !window.smartmom?.isDesktop;
+export const browserSttAvailable = Boolean(SpeechRecognitionImpl) && !window.meetiq?.isDesktop;
 export const ttsAvailable = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
 export const words = (text) => (text.toLowerCase().match(/[a-z0-9']+/g) || []);

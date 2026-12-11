@@ -8,7 +8,7 @@ from backend.database import engine, Base, add_missing_columns
 from backend.routers import (
     meetings, recordings, transcripts, analysis, export, imports, live, assistant, ai, jobs, worktrack,
 )
-from backend.config import STORAGE_DIR, MEETINGS_STORAGE_DIR, CORS_ORIGINS, SMARTMOM_TOKEN, SMARTMOM_MODE, FULL_MODE
+from backend.config import STORAGE_DIR, MEETINGS_STORAGE_DIR, CORS_ORIGINS, MEETIQ_TOKEN, MEETIQ_MODE, FULL_MODE
 from backend.services import live_service, job_service
 from backend import auth
 
@@ -25,9 +25,9 @@ async def lifespan(_app):
     meetings.start_trash_sweeper()
     _backfill_due_dates()
     _rematch_voices()
-    print(f"ℹ️ SmartMOM edition: {SMARTMOM_MODE}")
-    if not SMARTMOM_TOKEN:
-        print("ℹ️ SMARTMOM_TOKEN is not set: anyone who can reach this server can use it.")
+    print(f"ℹ️ MeetIQ edition: {MEETIQ_MODE}")
+    if not MEETIQ_TOKEN:
+        print("ℹ️ MEETIQ_TOKEN is not set: anyone who can reach this server can use it.")
     yield
 
 
@@ -66,13 +66,13 @@ def _backfill_due_dates():
 
 app = FastAPI(
     lifespan=lifespan,
-    title="AI Meeting Intelligence (SmartMOM) API",
+    title="MeetIQ API",
     description="Privacy-first meeting recording, whisper transcription, and local Ollama MOM generator.",
     version="1.0.0"
 )
 
 # The app is served through the Vite proxy on the same origin, so CORS only
-# matters for other pages; allow just the configured ones (SMARTMOM_ORIGINS).
+# matters for other pages; allow just the configured ones (MEETIQ_ORIGINS).
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
@@ -116,7 +116,7 @@ if FULL_MODE:
 def features():
     """What this install offers; the page hides everything else."""
     return {
-        "mode": SMARTMOM_MODE,
+        "mode": MEETIQ_MODE,
         "ai": FULL_MODE,       # minutes, actions, chat, search, insights, clean-up, screens
         "voices": FULL_MODE,
         "rio": FULL_MODE,
@@ -137,7 +137,7 @@ else:
     def root():
         return {
             "status": "online",
-            "app": "AI Meeting Intelligence (SmartMOM)",
+            "app": "MeetIQ",
             "version": "1.0.0",
             "docs": "/docs"
         }

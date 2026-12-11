@@ -125,7 +125,7 @@ def workbook_bytes(doc: dict) -> bytes:
         cell.fill = _HEADER_FILL
         cell.alignment = Alignment(vertical="center")
         cell.border = _THIN
-    sheet.cell(5, 9).comment = Comment(NOTE, "SmartMOM")
+    sheet.cell(5, 9).comment = Comment(NOTE, "MeetIQ")
 
     for offset, row in enumerate(rows):
         excel_row = 6 + offset

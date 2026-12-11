@@ -645,7 +645,7 @@ export class RioEngine {
     if (action.kind === 'open_url') {
       const win = window.open(action.url, '_blank', 'noopener');
       // Voice isn't a click, so browsers may block the pop-up: offer a link instead.
-      if (!win && !window.smartmom?.isDesktop) {
+      if (!win && !window.meetiq?.isDesktop) {
         const msgs = [...this.snapshot.messages];
         msgs[msgs.length - 1] = { ...msgs[msgs.length - 1], link: action.url };
         this._emit({ messages: msgs });

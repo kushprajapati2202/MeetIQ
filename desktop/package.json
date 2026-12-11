@@ -1,8 +1,8 @@
 {
-  "name": "smartmom-desktop",
+  "name": "meetiq-desktop",
   "version": "1.0.0",
   "private": true,
-  "description": "Electron shell for SmartMOM — captures the screen and system audio with no picker dialog and no sharing indicator.",
+  "description": "Electron shell for MeetIQ — captures the screen and system audio with no picker dialog and no sharing indicator.",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",

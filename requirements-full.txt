@@ -1,4 +1,4 @@
-# SmartMOM - full edition: everything in the transcript edition, plus minutes,
+# MeetIQ - full edition: everything in the transcript edition, plus minutes,
 # chat and search (Ollama), voices, Rio and the Jira tracker.
 -r requirements-transcript.txt
 sherpa-onnx==1.13.8

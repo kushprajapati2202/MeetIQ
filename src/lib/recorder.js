@@ -89,7 +89,7 @@ export class ScreenFrameCapture {
 }
 
 // Recorder preferences that are remembered between sessions.
-const PREFS_KEY = 'smartmom-recorder';
+const PREFS_KEY = 'meetiq-recorder';
 
 export function loadPrefs() {
   try {

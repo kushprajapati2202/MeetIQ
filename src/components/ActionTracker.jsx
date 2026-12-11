@@ -24,7 +24,7 @@ export default function ActionTracker({ onOpenMeeting, showToast }) {
   const [filter, setFilter] = useState('open');
   const [groupBy, setGroupBy] = useState(() => {
     try {
-      return localStorage.getItem('smartmom-actions-group') || 'meeting';
+      return localStorage.getItem('meetiq-actions-group') || 'meeting';
     } catch (e) {
       return 'meeting';
     }
@@ -43,7 +43,7 @@ export default function ActionTracker({ onOpenMeeting, showToast }) {
   const chooseGroup = (g) => {
     setGroupBy(g);
     try {
-      localStorage.setItem('smartmom-actions-group', g);
+      localStorage.setItem('meetiq-actions-group', g);
     } catch (e) {
       /* the choice still applies for this visit */
     }

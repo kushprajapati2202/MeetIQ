@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#08080b" />
-    <title>SmartMOM — AI Meeting Intelligence</title>
+    <title>MeetIQ — Meeting Intelligence</title>
 
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c5cff'/%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M16 8v16M10.5 12v8M21.5 12v8M5.5 14.5v3M26.5 14.5v3'/%3E%3C/g%3E%3C/svg%3E" />
 
@@ -19,7 +19,16 @@
       // Applied before first paint so the app never flashes the wrong theme.
       (function () {
         try {
-          var saved = localStorage.getItem('smartmom-theme');
+          // Keep preferences saved when the app was called SmartMOM.
+          for (var i = localStorage.length - 1; i >= 0; i--) {
+            var key = localStorage.key(i);
+            if (key && key.indexOf('smartmom-') === 0) {
+              var renamed = 'meetiq-' + key.slice(9);
+              if (localStorage.getItem(renamed) === null) localStorage.setItem(renamed, localStorage.getItem(key));
+              localStorage.removeItem(key);
+            }
+          }
+          var saved = localStorage.getItem('meetiq-theme');
           var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {}

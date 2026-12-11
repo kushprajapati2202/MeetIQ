@@ -21,6 +21,11 @@ def _load_dotenv(path: Path) -> None:
 
 _load_dotenv(BASE_DIR / ".env")
 
+# The app was called SmartMOM: settings under the old SMARTMOM_* names still
+# apply when the MEETIQ_* one isn't set.
+for _key in [k for k in os.environ if k.startswith("SMARTMOM_")]:
+    os.environ.setdefault("MEETIQ_" + _key[len("SMARTMOM_"):], os.environ[_key])
+
 STORAGE_DIR = BASE_DIR / "storage"
 STORAGE_DIR.mkdir(exist_ok=True, parents=True)
 
@@ -79,8 +84,8 @@ OLLAMA_TIMEOUT = _env_int("OLLAMA_TIMEOUT", 900)
 #   full        - everything: minutes, chat, search, voices, Rio (needs Ollama)
 #   transcript  - record / import, Whisper transcript and exports only. No Ollama,
 #                 no voice models, nothing running in the background after a transcript.
-SMARTMOM_MODE = "transcript" if os.getenv("SMARTMOM_MODE", "full").strip().lower() == "transcript" else "full"
-FULL_MODE = SMARTMOM_MODE == "full"
+MEETIQ_MODE = "transcript" if os.getenv("MEETIQ_MODE", "full").strip().lower() == "transcript" else "full"
+FULL_MODE = MEETIQ_MODE == "full"
 
 # Running summary while a meeting is being recorded live. Off by default so the
 # recording machine stays light; LIVE_SUMMARY=1 turns it on.
@@ -222,11 +227,11 @@ TRASH_RETENTION_DAYS = _env_int("TRASH_RETENTION_DAYS", 30)
 AUDIO_CACHE_DAYS = _env_int("AUDIO_CACHE_DAYS", 3)
 # When set, every API, recording and file request needs this token (sign-in
 # page, then a cookie). Leave empty on a machine only you can reach.
-SMARTMOM_TOKEN = os.getenv("SMARTMOM_TOKEN", "").strip()
+MEETIQ_TOKEN = os.getenv("MEETIQ_TOKEN", "").strip()
 # Pages on other origins allowed to call the API from a browser. The app itself
 # is served through the Vite proxy on the same origin and doesn't need this.
 CORS_ORIGINS = [o.strip() for o in os.getenv(
-    "SMARTMOM_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    "MEETIQ_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",") if o.strip()]
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start SmartMOM with one command.
+# Start MeetIQ with one command.
 #
 #   ./start.sh         build the page if it changed, then serve everything from
 #                      the backend: open http://localhost:3200
@@ -27,6 +27,6 @@ else
     echo "Building the page..."
     npm run build --silent
   fi
-  echo "SmartMOM: http://localhost:3200"
+  echo "MeetIQ: http://localhost:3200"
   exec "${BACKEND[@]}"
 fi

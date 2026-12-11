@@ -1,5 +1,5 @@
 """
-Optional access token. With SMARTMOM_TOKEN set, every API, WebSocket and file
+Optional access token. With MEETIQ_TOKEN set, every API, WebSocket and file
 request must carry it: the sign-in page stores a cookie (so <audio> and the
 wake-word WebSocket work too), and scripts can send "Authorization: Bearer".
 Without it the app stays open, as before, to anyone who can reach it.
@@ -11,23 +11,23 @@ from http.cookies import SimpleCookie
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from backend.config import SMARTMOM_TOKEN
+from backend.config import MEETIQ_TOKEN
 
-COOKIE = "smartmom_session"
+COOKIE = "meetiq_session"
 PROTECTED = ("/api", "/archive_meetings", "/storage", "/docs", "/redoc", "/openapi.json")
 OPEN = ("/api/auth/",)
 
 
 def _session_value(token: str) -> str:
     # The cookie holds a digest, not the token itself.
-    return hashlib.sha256(f"smartmom:{token}".encode()).hexdigest()
+    return hashlib.sha256(f"meetiq:{token}".encode()).hexdigest()
 
 
 def _authorised(headers: dict) -> bool:
-    if not SMARTMOM_TOKEN:
+    if not MEETIQ_TOKEN:
         return True
     auth = headers.get("authorization", "")
-    if auth.lower().startswith("bearer ") and hmac.compare_digest(auth[7:].strip(), SMARTMOM_TOKEN):
+    if auth.lower().startswith("bearer ") and hmac.compare_digest(auth[7:].strip(), MEETIQ_TOKEN):
         return True
     cookie = SimpleCookie()
     try:
@@ -35,7 +35,7 @@ def _authorised(headers: dict) -> bool:
     except Exception:
         return False
     value = cookie.get(COOKIE)
-    return bool(value) and hmac.compare_digest(value.value, _session_value(SMARTMOM_TOKEN))
+    return bool(value) and hmac.compare_digest(value.value, _session_value(MEETIQ_TOKEN))
 
 
 class TokenAuthMiddleware:
@@ -45,7 +45,7 @@ class TokenAuthMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] not in ("http", "websocket") or not SMARTMOM_TOKEN:
+        if scope["type"] not in ("http", "websocket") or not MEETIQ_TOKEN:
             return await self.app(scope, receive, send)
         path = scope.get("path", "")
         if not path.startswith(PROTECTED) or path.startswith(OPEN):
@@ -75,16 +75,16 @@ class LoginRequest(BaseModel):
 @router.get("/status")
 def auth_status(request: Request):
     headers = {k.lower(): v for k, v in request.headers.items()}
-    return {"required": bool(SMARTMOM_TOKEN), "authenticated": _authorised(headers)}
+    return {"required": bool(MEETIQ_TOKEN), "authenticated": _authorised(headers)}
 
 
 @router.post("/login")
 def login(req: LoginRequest, response: Response):
-    if not SMARTMOM_TOKEN:
+    if not MEETIQ_TOKEN:
         return {"authenticated": True}
-    if not hmac.compare_digest(req.token.strip(), SMARTMOM_TOKEN):
+    if not hmac.compare_digest(req.token.strip(), MEETIQ_TOKEN):
         raise HTTPException(status_code=401, detail="Wrong access token")
-    response.set_cookie(COOKIE, _session_value(SMARTMOM_TOKEN), max_age=30 * 24 * 3600,
+    response.set_cookie(COOKIE, _session_value(MEETIQ_TOKEN), max_age=30 * 24 * 3600,
                         httponly=True, samesite="lax", path="/")
     return {"authenticated": True}
 

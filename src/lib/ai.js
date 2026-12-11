@@ -1,8 +1,8 @@
 // Helpers for the backend's AI endpoints.
 
-// The server wants the access token (SMARTMOM_TOKEN): App shows the sign-in page.
+// The server wants the access token (MEETIQ_TOKEN): App shows the sign-in page.
 const authRequired = (res) => {
-  if (res.status === 401) window.dispatchEvent(new Event('smartmom:auth-required'));
+  if (res.status === 401) window.dispatchEvent(new Event('meetiq:auth-required'));
 };
 
 // POST `body` to an NDJSON streaming endpoint and call onEvent for each event.

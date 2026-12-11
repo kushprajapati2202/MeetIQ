@@ -103,7 +103,7 @@ def _auth_request(url: str, params: dict | None, email: str, token: str, accept:
         headers={
             "Authorization": f"Basic {raw}",
             "Accept": accept,
-            "User-Agent": "smartmom-feature-tracker",
+            "User-Agent": "meetiq-feature-tracker",
         },
     )
 

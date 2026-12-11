@@ -1,4 +1,4 @@
-# SmartMOM - transcript-only edition: record / import, Whisper transcript, exports.
+# MeetIQ - transcript-only edition: record / import, Whisper transcript, exports.
 # No Ollama, no voice models. Versions are the ones the app is tested with.
 fastapi==0.141.1
 uvicorn==0.52.1
