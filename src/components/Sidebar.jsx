@@ -1,5 +1,5 @@
 import React from 'react';
-import { Waveform, Mic, History, Cpu, Lock, Upload, Search, ListChecks, Headphones, Sparkles, ChevronLeft, ChevronRight, Layers, Table, Trash } from './Icons';
+import { Waveform, Mic, History, Cpu, Lock, Upload, Search, ListChecks, Headphones, Sparkles, ChevronLeft, ChevronRight, Layers, Table, Trash, Calendar } from './Icons';
 
 export default function Sidebar({
   activeView,
@@ -108,6 +108,15 @@ export default function Sidebar({
         <ListChecks size={17} />
         <span className="brand__text">Action items</span>
         {openActionCount > 0 && <span className="nav-link__count">{openActionCount}</span>}
+      </button>
+
+      <button
+        className={`nav-link ${activeView === 'journey' ? 'is-active' : ''}`}
+        onClick={() => go('journey')}
+        title="Feature journey"
+      >
+        <Calendar size={17} />
+        <span className="brand__text">Feature journey</span>
       </button>
 
       <button

@@ -14,6 +14,7 @@ import SearchView from './components/SearchView';
 import ActionTracker from './components/ActionTracker';
 import VoicesView from './components/VoicesView';
 import FeatureBoard from './components/FeatureBoard';
+import FeatureJourney from './components/FeatureJourney';
 import AiSheet from './components/AiSheet';
 import RioAssistant from './components/RioAssistant';
 import RioFab from './components/RioFab';
@@ -566,6 +567,7 @@ function Workspace() {
     actions: { title: 'Action items', subtitle: `${openActionCount} open across all meetings` },
     voices: { title: 'Voices', subtitle: 'Who is speaking, recognised by voice' },
     features: { title: 'AI work', subtitle: 'Assistant, APIs, integrations, and every other use of AI' },
+    journey: { title: 'Feature journey', subtitle: 'How each feature was built, ticket by ticket, from Jira or any tracker' },
     sheet: { title: 'AI sheet', subtitle: 'Every epic and linked case, with the Jira write-up in the row' },
     rio: { title: 'Rio', subtitle: 'Your voice assistant · say “Hey Rio” or press Space' },
     details: {
@@ -612,7 +614,7 @@ function Workspace() {
           isRecordingActive={isRecordingActive}
         />
 
-        <main className={`canvas ${activeView === 'sheet' ? 'canvas--sheet' : ''} ${['details', 'rio', 'sheet'].includes(activeView) ? '' : 'canvas--narrow'}`}>
+        <main className={`canvas ${activeView === 'sheet' ? 'canvas--sheet' : ''} ${['details', 'rio', 'sheet', 'journey'].includes(activeView) ? '' : 'canvas--narrow'}`}>
           {activeView === 'recorder' && (
             <SilentRecorder
               currentMeeting={null}
@@ -666,6 +668,10 @@ function Workspace() {
 
           {activeView === 'features' && (
             <FeatureBoard showToast={showToast} />
+          )}
+
+          {activeView === 'journey' && (
+            <FeatureJourney showToast={showToast} model={selectedModel} storyAllowed={F.ai} />
           )}
 
           {activeView === 'sheet' && (

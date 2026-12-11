@@ -245,6 +245,39 @@ saving template text that looked like real minutes.
 
 ---
 
+## 🗺️ Feature journey (Jira or any tracker)
+
+Sidebar → *Feature journey* shows how each feature was built, ticket by ticket.
+
+- **Sources:** Jira (any site, any JQL query, read-only), or a CSV / JSON export from any tracker
+  (Jira, GitHub, Linear, Azure DevOps, a spreadsheet) via *Import export file*. Columns are recognised
+  by their usual names: key/ID, summary/title, status/state, created, resolved/closed, assignee,
+  epic/parent/milestone, labels/tags, description, comments.
+- **Grouping:** by feature (follows sub-task → story → epic), label, component, project, type or person.
+- **What you see:** tickets added vs done per week; one lane per feature from its first ticket to its
+  last finished one, with a dot for each ticket done; open a lane for its steps in build order (with a
+  bar per ticket, description, status moves and comments), one timeline of everything that happened,
+  and, in the full edition, *How was it built?*: the local model's step-by-step story of the feature.
+- **Search** covers titles, descriptions and comments (e.g. "AI assistant", "guardrails").
+- **Left behind** (the second tab) scans every ticket, comment and status move for work that was started
+  and then dropped: open tickets with no move or comment for 30+ days (14–180, adjustable) that were moved
+  back to the backlog, have an on-hold status, sit "built, not shipped" in review / QA, were in progress
+  and stopped, or whose comments say why ("higher priority", "on hold", "descope", "code freeze",
+  "next release"…). Each one shows the evidence quoted from the ticket, where it stopped, and who
+  touched it last. Untouched backlog and work already deployed or verified are left out. In the full
+  edition, *Hand-over brief* has the local model write what was done, where it stopped and why, and
+  the next step.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `WORKTRACK_JIRA_QUERY` | `created >= -365d ORDER BY created DESC` | Default JQL for the page; it can be changed there. |
+
+Jira also needs `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN`. Up to 2,000 tickets are read per
+query; the first read of a large query takes about a minute (status history and comments included),
+then it is cached for 3 minutes.
+
+---
+
 ## 🔒 Access and trash
 
 | Variable | Default | Effect |
